@@ -4,7 +4,7 @@ Title: Selective Boundary Reranking and RNA Anchor Calibration for
 Version: 0.3.0
 Authors@R: c(
     person("Junda", "Yang", , "yangjd2025@lzu.edu.cn", role = c("aut", "cre")),
-    person("Liou", "Lu", role = "aut")
+    person("Oulu", "Li", role = "aut")
   )
 Description: Post-processing refinement for spot-level spatial transcriptomics
     deconvolution of CD4 and CD8 T-cell lineages. Operates directly on fitted

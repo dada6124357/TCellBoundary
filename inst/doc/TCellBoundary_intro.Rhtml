@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+%\VignetteIndexEntry{Getting started with TCellBoundary}
+%\VignetteEngine{knitr::knitr_notangle}
+%\VignetteEncoding{UTF-8}
+-->
+<head>
+<meta charset="utf-8">
+<title>Getting started with TCellBoundary</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+pre { padding: .75rem; background: #f4f6f7; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Getting started with <code>TCellBoundary</code></h1>
+<p>Supply a fitted matrix with spots as rows and cell types as columns, a raw
+gene-by-spot count matrix and spot coordinates. Match the objects by barcode.
+The examples use a simulated 144-spot grid.</p>
+
+<!--begin.rcode basic
+library(TCellBoundary)
+x <- tcell_boundary_example
+ranked <- refine_selective_boundaries(x$weights, x$counts, x$coords)
+head(ranked$edges[, c("left", "right", "score")])
+identical(ranked$weights, x$weights)
+end.rcode-->
+
+<p>The bundled priors support pure-R inference. With an anchor count table
+from the query section, the plug-in can also revise the CD8 share at called
+endpoints. The combined CD4/CD8 weight and background weights are conserved.</p>
+
+<!--begin.rcode calibration
+calibrated <- refine_selective_boundaries(
+    x$weights, x$counts, x$coords, anchor_counts = x$anchor_counts
+)
+sum(calibrated$diagnostics$updated)
+target <- c("CD4", "CD8")
+max(abs(rowSums(calibrated$weights[, target]) - rowSums(x$weights[, target])))
+end.rcode-->
+
+<h2>Replay of the paper's benchmark</h2>
+<p>For the published analysis configuration supply the frozen RNA estimates
+via <code>v3_predictions</code>, the archived section anchors where available,
+and the benchmark coordinates and distance threshold. The bundled raw-count
+interface generates its own RNA estimates. Optional fine-subtype allocation
+uses conditional subtype shares supplied via <code>subtype_predictions</code>.</p>
+</body>
+</html>

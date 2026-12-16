@@ -1,0 +1,29 @@
+Package: TCellBoundary
+Title: Selective Boundary Reranking and RNA Anchor Calibration for
+        Spatial T-Cell Deconvolution
+Version: 0.3.0
+Authors@R: c(
+    person("Junda", "Yang", , "yangjd2025@lzu.edu.cn", role = c("aut", "cre")),
+    person("Liou", "Lu", role = "aut")
+  )
+Description: Post-processing refinement for spot-level spatial transcriptomics
+    deconvolution of CD4 and CD8 T-cell lineages. Operates directly on fitted
+    spot-by-cell-type weight matrices (including 'spacexr' RCTD full-mode
+    objects) while conserving combined CD4 and CD8 weight and all non-T
+    background weights. Combines contrast-gated smoothing of local and
+    domain-adapted RNA lineage estimates to rerank ambiguous adjacent spot
+    pairs, applies within-section dual-anchor logit-intercept calibration where
+    segmented-cell RNA anchors are available, and optionally allocates refined
+    lineage weights into fine T-cell subtypes.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Depends: R (>= 4.4.0)
+Imports: Matrix (>= 1.7-0), RANN (>= 2.6.0), graphics, grDevices,
+        methods, stats, utils
+Suggests: Seurat, SpatialExperiment, SummarizedExperiment, knitr,
+        testthat (>= 3.0.0)
+VignetteBuilder: knitr
+NeedsCompilation: no

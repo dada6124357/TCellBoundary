@@ -1,0 +1,11 @@
+if (is.null(meta) || is.null(meta[["Authors@R"]])) {
+    meta <- as.list(read.dcf(system.file("DESCRIPTION", package = "TCellBoundary"))[1L, ])
+}
+
+bibentry(
+    bibtype = "Manual",
+    title = paste0("TCellBoundary: ", meta$Title),
+    author = Filter(function(x) "aut" %in% x$role, eval(parse(text = meta[["Authors@R"]]))),
+    year = "2026",
+    note = paste("R package version", meta$Version)
+)

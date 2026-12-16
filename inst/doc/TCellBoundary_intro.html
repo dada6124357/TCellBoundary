@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+%\VignetteIndexEntry{Getting started with TCellBoundary}
+%\VignetteEngine{knitr::knitr_notangle}
+%\VignetteEncoding{UTF-8}
+-->
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+<meta charset="utf-8">
+<title>Getting started with TCellBoundary</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+pre { padding: .75rem; background: #f4f6f7; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Getting started with <code>TCellBoundary</code></h1>
+<p>Supply a fitted matrix with spots as rows and cell types as columns, a raw
+gene-by-spot count matrix and spot coordinates. Match the objects by barcode.
+The examples use a simulated 144-spot grid.</p>
+
+<div class="chunk" id="basic"><div class="rcode"><div class="source"><pre class="knitr r"><span class="hl kwd">library</span><span class="hl def">(TCellBoundary)</span>
+<span class="hl def">x</span> <span class="hl kwb">&lt;-</span> <span class="hl def">tcell_boundary_example</span>
+<span class="hl def">ranked</span> <span class="hl kwb">&lt;-</span> <span class="hl kwd">refine_selective_boundaries</span><span class="hl def">(x</span><span class="hl opt">$</span><span class="hl def">weights, x</span><span class="hl opt">$</span><span class="hl def">counts, x</span><span class="hl opt">$</span><span class="hl def">coords)</span>
+<span class="hl kwd">head</span><span class="hl def">(ranked</span><span class="hl opt">$</span><span class="hl def">edges[,</span> <span class="hl kwd">c</span><span class="hl def">(</span><span class="hl sng">&quot;left&quot;</span><span class="hl def">,</span> <span class="hl sng">&quot;right&quot;</span><span class="hl def">,</span> <span class="hl sng">&quot;score&quot;</span><span class="hl def">)])</span>
+</pre></div>
+<div class="output"><pre class="knitr r">##          left      right      score
+## 1  spot_01_01 spot_01_02 0.08578307
+## 7  spot_01_10 spot_02_10 0.08555642
+## 9  spot_02_01 spot_02_02 0.13795514
+## 13 spot_03_01 spot_03_02 0.09798578
+## 14 spot_03_02 spot_03_03 0.16862496
+## 15 spot_03_04 spot_03_05 0.11798092
+</pre></div>
+<div class="source"><pre class="knitr r"><span class="hl kwd">identical</span><span class="hl def">(ranked</span><span class="hl opt">$</span><span class="hl def">weights, x</span><span class="hl opt">$</span><span class="hl def">weights)</span>
+</pre></div>
+<div class="output"><pre class="knitr r">## [1] TRUE
+</pre></div>
+</div></div>
+
+<p>The bundled priors support pure-R inference. With an anchor count table
+from the query section, the plug-in can also revise the CD8 share at called
+endpoints. The combined CD4/CD8 weight and background weights are conserved.</p>
+
+<div class="chunk" id="calibration"><div class="rcode"><div class="source"><pre class="knitr r"><span class="hl def">calibrated</span> <span class="hl kwb">&lt;-</span> <span class="hl kwd">refine_selective_boundaries</span><span class="hl def">(</span>
+    <span class="hl def">x</span><span class="hl opt">$</span><span class="hl def">weights, x</span><span class="hl opt">$</span><span class="hl def">counts, x</span><span class="hl opt">$</span><span class="hl def">coords,</span> <span class="hl kwc">anchor_counts</span> <span class="hl def">= x</span><span class="hl opt">$</span><span class="hl def">anchor_counts</span>
+<span class="hl def">)</span>
+<span class="hl kwd">sum</span><span class="hl def">(calibrated</span><span class="hl opt">$</span><span class="hl def">diagnostics</span><span class="hl opt">$</span><span class="hl def">updated)</span>
+</pre></div>
+<div class="output"><pre class="knitr r">## [1] 89
+</pre></div>
+<div class="source"><pre class="knitr r"><span class="hl def">target</span> <span class="hl kwb">&lt;-</span> <span class="hl kwd">c</span><span class="hl def">(</span><span class="hl sng">&quot;CD4&quot;</span><span class="hl def">,</span> <span class="hl sng">&quot;CD8&quot;</span><span class="hl def">)</span>
+<span class="hl kwd">max</span><span class="hl def">(</span><span class="hl kwd">abs</span><span class="hl def">(</span><span class="hl kwd">rowSums</span><span class="hl def">(calibrated</span><span class="hl opt">$</span><span class="hl def">weights[, target])</span> <span class="hl opt">-</span> <span class="hl kwd">rowSums</span><span class="hl def">(x</span><span class="hl opt">$</span><span class="hl def">weights[, target])))</span>
+</pre></div>
+<div class="output"><pre class="knitr r">## [1] 5.551115e-17
+</pre></div>
+</div></div>
+
+<h2>Replay of the paper's benchmark</h2>
+<p>For the published analysis configuration supply the frozen RNA estimates
+via <code>v3_predictions</code>, the archived section anchors where available,
+and the benchmark coordinates and distance threshold. The bundled raw-count
+interface generates its own RNA estimates. Optional fine-subtype allocation
+uses conditional subtype shares supplied via <code>subtype_predictions</code>.</p>
+</body>
+</html>

@@ -445,7 +445,8 @@ priors_variance_reference <- function(counts, edges, core_idx, n_cores, contrast
 #'   \code{v2_gated}, \code{variance_reference}, \code{source_distance},
 #'   \code{reference_weight}, \code{augmented_CD8}, \code{ensemble_sd},
 #'   \code{augmented_weight}, and \code{rna_pan_t_counts}, ready to pass to
-#'   \code{\link{refine_selective_boundaries}}.
+#'   \code{\link{refine_selective_boundaries}}. The \code{panel_coverage}
+#'   attribute reports matched and total panel sizes and missing symbols.
 #' @examples
 #' data(tcell_boundary_example)
 #' priors_df <- predict_rna_priors(
@@ -514,7 +515,15 @@ predict_rna_priors <- function(counts, coords = NULL, section = NULL, priors = N
         sub_mat <- counts[idx[present], , drop = FALSE]
         aligned[, present] <- t(as.matrix(sub_mat))
     }
-    aligned[!is.finite(aligned) | aligned < 0] <- 0.0
+    if (any(!is.finite(aligned)) || any(aligned < 0)) {
+        stop("Panel RNA counts must be finite and nonnegative. Supply raw counts.")
+    }
+    markers <- c("CD4", "CD8A", "CD8B")
+    missing_markers <- intersect(markers, panel_genes[is.na(idx)])
+    if (length(missing_markers)) {
+        warning("Missing lineage markers: ", paste(missing_markers, collapse = ", "),
+                ". Panel coverage: ", length(present), "/", n_genes, " genes.")
+    }
 
     # Pan-T RNA counts (case-insensitive across full input matrix)
     pan_genes <- c("CD3D", "CD3E", "CD3G", "TRAC", "TRBC1", "TRBC2", "CD2", "CD247")
@@ -729,7 +738,7 @@ predict_rna_priors <- function(counts, coords = NULL, section = NULL, priors = N
     }
 
     # Restore original spot order
-    data.frame(
+    result <- data.frame(
         v3 = v3_ord[inv_ord],
         v2_gated = v2_gated_ord[inv_ord],
         variance_reference = var_ref_ord[inv_ord],
@@ -742,4 +751,7 @@ predict_rna_priors <- function(counts, coords = NULL, section = NULL, priors = N
         row.names = spots,
         stringsAsFactors = FALSE
     )
+    attr(result, "panel_coverage") <- list(matched = length(present), total = n_genes,
+                                           missing = panel_genes[is.na(idx)])
+    result
 }

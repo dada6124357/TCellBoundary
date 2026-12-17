@@ -13,7 +13,7 @@ Run the following from the directory containing the downloaded archive.
 
 ```r
 install.packages(c("Matrix", "RANN"))  # if missing or outdated
-install.packages("TCellBoundary_0.3.0.tar.gz", repos = NULL, type = "source")
+install.packages("TCellBoundary_0.4.0.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Run the bundled example
@@ -39,11 +39,28 @@ original GitHub spacexr RCTD full-mode S4 object, see
 exported from other tools. See `?refine_seurat_boundaries` and
 `?refine_spe_boundaries` for optional object adapters.
 
+## Choosing an output
+
+Use `fit$edges` for selected pairs and `fit$edge_scores$score` for ranking.
+Recomputing contrasts from `fit$weights` measures a separate endpoint.
+For a panel diagnostic, inspect `attr(predict_rna_priors(x$counts, x$coords), "panel_coverage")`.
+
+The default `calibration_scope = "selective"` updates called endpoints only.
+In 0.4.0, `"global"` extends calibration to spots with positive pan-T counts
+and at least 3% fitted CD4 + CD8 weight. The exploratory `"adaptive"` mode
+uses that same set and scales the step by n/(n+1) for n pan-T counts.
+All modes require supported anchors in the spot's section. Inspect
+`diagnostics$updated` for changed spots and `diagnostics$boundary` for called
+endpoints. The wider modes can change many more spots.
+
 ## Reproducing the study
+
+The [archived v0.3.0 source](https://doi.org/10.5281/zenodo.25297069)
+corresponds to the original benchmark.
 
 The raw-count route computes RNA estimates in R from the bundled profiles.
 To replay the paper, use the archived upstream fits, frozen
 `v3_predictions`, spatial graph settings and same-section anchor tables
 where available. Optional `subtype_predictions` are conditional shares
-computed separately. The research Python scripts in the source repository
-are excluded from the installable archive. The R workflow runs without Python.
+computed separately. The benchmark inputs and Python scoring scripts
+are separate from the installable R package.

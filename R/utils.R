@@ -10,7 +10,8 @@ boundary_has_names <- function(x) {
 #' Build within-section spatial neighbor edges
 #'
 #' Computes undirected neighbor spot pairs within each tissue section using
-#' nearest-neighbor search (\code{RANN::nn2}).
+#' the union of directed eight-nearest-neighbor lists truncated at the radius.
+#' On irregular layouts, additional in-radius neighbors can be omitted.
 #'
 #' @param coords Numeric matrix of spatial coordinates with two columns
 #'   (\code{x}, \code{y}).

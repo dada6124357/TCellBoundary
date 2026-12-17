@@ -7,11 +7,11 @@
 load_frozen_rna_priors()
 }
 \value{
-A named list containing the frozen 164-gene dual-branch RNA prior parameters
-(\code{v2_gated} ensembles, \code{variance_reference} model, Hellinger isotonic
-transfer curve, and augmented Ridge transfer heads).
+A named list containing the frozen dual-branch RNA prior parameters.
 }
 \description{
 Loads the frozen 164-gene dual-branch RNA lineage prior bundle bundled with
-\pkg{TCellBoundary}.
+\pkg{TCellBoundary}, containing the local/adaptive \code{v2_gated} ensembles,
+cross-domain \code{variance_reference} model, Hellinger isotonic transfer
+curve, and augmented cross-cohort Ridge transfer heads.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/priors.R
 \name{predict_rna_priors}
 \alias{predict_rna_priors}
-\title{Predict local and domain-adapted RNA CD8 lineage priors in pure R}
+\title{Predict full dual-branch local and domain-adapted RNA CD8 lineage priors in pure R}
 \usage{
 predict_rna_priors(counts, coords = NULL, section = NULL, priors = NULL)
 }
@@ -13,7 +13,7 @@ gene symbols as rownames and spot IDs as colnames.}
 \item{coords}{Optional data frame or matrix of spatial coordinates aligned by
 spot ID (columns \code{x} and \code{y}, optional \code{core_id}). Supplying
 \code{coords} enables the full spatial dual-branch \code{v2_gated} and
-\code{variance_reference} estimators.}
+\code{variance_reference} estimators matching the paper benchmark.}
 
 \item{section}{Optional section IDs in count-column order, or a vector named
 by spot ID. If omitted, uses \code{coords$core_id} when available and
@@ -27,7 +27,8 @@ A data frame with spot IDs as rownames and columns \code{v3},
 \code{v2_gated}, \code{variance_reference}, \code{source_distance},
 \code{reference_weight}, \code{augmented_CD8}, \code{ensemble_sd},
 \code{augmented_weight}, and \code{rna_pan_t_counts}, ready to pass to
-\code{\link{refine_selective_boundaries}}.
+\code{\link{refine_selective_boundaries}}. The \code{panel_coverage}
+attribute reports matched and total panel sizes and missing symbols.
 }
 \description{
 Computes spot-level local (\code{v2_gated}), cross-domain

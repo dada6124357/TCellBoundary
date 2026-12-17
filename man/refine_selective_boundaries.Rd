@@ -15,7 +15,8 @@ refine_selective_boundaries(
   section = NULL,
   radius = NULL,
   strength = 0.75,
-  subtype_method = "exchange"
+  subtype_method = "exchange",
+  calibration_scope = c("selective", "global", "adaptive")
 )
 }
 \arguments{
@@ -57,12 +58,20 @@ and otherwise treats all spots as one section.}
 Defaults to \code{1.43 * median(nearest_neighbor_dist)} per section.}
 
 \item{strength}{Numeric scalar in \code{[0, 1]} controlling the step size
-toward the calibrated lineage prior at called weak-edge endpoints. Defaults
+toward the calibrated lineage prior at selected spots. Defaults
 to \code{0.75}.}
 
 \item{subtype_method}{Character string specifying the subtype prediction
 suffix passed to \code{\link{split_boundary_subtypes}}. Defaults to
 \code{"exchange"}.}
+
+\item{calibration_scope}{Which spots can receive a calibrated fraction.
+\code{"selective"} uses called endpoints. \code{"global"} uses all spots
+with at least 3 percent fitted CD4 + CD8 mass and positive pan-T counts.
+\code{"adaptive"} uses the same spots with step size multiplied by
+\code{n / (n + 1)}, where n is the spot's pan-T RNA count. This exploratory
+depth weight is a heuristic. All modes require section anchor support.
+Edge selection and subtype allocation use called endpoints in all modes.}
 }
 \value{
 A list containing:

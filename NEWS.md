@@ -1,3 +1,9 @@
+# TCellBoundary 0.4.0
+
+* Add optional global and depth-adaptive calibration with the same edge ranking.
+* Report panel coverage on RNA predictions and reject invalid panel counts.
+* Document how the eight-neighbor search interacts with the radius.
+
 # TCellBoundary 0.3.0
 
 * Bundle the complete frozen dual-branch RNA prior model for raw-count inference in pure R.

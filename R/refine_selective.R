@@ -35,11 +35,18 @@
 #' @param radius Optional positive neighbor distance cutoff in coordinate units.
 #'   Defaults to \code{1.43 * median(nearest_neighbor_dist)} per section.
 #' @param strength Numeric scalar in \code{[0, 1]} controlling the step size
-#'   toward the calibrated lineage prior at called weak-edge endpoints. Defaults
+#'   toward the calibrated lineage prior at selected spots. Defaults
 #'   to \code{0.75}.
 #' @param subtype_method Character string specifying the subtype prediction
 #'   suffix passed to \code{\link{split_boundary_subtypes}}. Defaults to
 #'   \code{"exchange"}.
+#' @param calibration_scope Which spots can receive a calibrated fraction.
+#'   \code{"selective"} uses called endpoints. \code{"global"} uses all spots
+#'   with at least 3 percent fitted CD4 + CD8 mass and positive pan-T counts.
+#'   \code{"adaptive"} uses the same spots with step size multiplied by
+#'   \code{n / (n + 1)}, where n is the spot's pan-T RNA count. This exploratory
+#'   depth weight is a heuristic. All modes require section anchor support.
+#'   Edge selection and subtype allocation use called endpoints in all modes.
 #' @return A list containing:
 #' \describe{
 #'   \item{weights}{Refined spot-by-cell-type weight matrix conserving
@@ -73,7 +80,9 @@
 refine_selective_boundaries <- function(weights, counts = NULL, coords, v3_predictions = NULL,
                                         anchor_counts = NULL, subtype_predictions = NULL,
                                         target = c("CD4", "CD8"), section = NULL, radius = NULL,
-                                        strength = 0.75, subtype_method = "exchange") {
+                                        strength = 0.75, subtype_method = "exchange",
+                                        calibration_scope = c("selective", "global", "adaptive")) {
+    calibration_scope <- match.arg(calibration_scope)
     weights <- as.matrix(weights)
     coords <- as.data.frame(coords)
     if (is.null(section)) section <- coords[["core_id"]]
@@ -155,9 +164,15 @@ refine_selective_boundaries <- function(weights, counts = NULL, coords, v3_predi
 
     calibration <- calibrate_lineage_prior(diagnostics$v3, diagnostics$section, spots, anchor_counts)
     candidate <- tabulate(c(left[called], right[called]), length(spots)) > 0
-    move <- candidate & calibration$supported
+    scope <- if (calibration_scope == "selective") candidate else pan_supported
+    move <- scope & calibration$supported
+    step <- rep(strength, sum(move))
+    if (calibration_scope == "adaptive") {
+        depth <- diagnostics$rna_pan_t_counts[move]
+        step <- step * (depth / (depth + 1))
+    }
     revised <- baseline
-    revised[move] <- baseline[move] + strength * (calibration$fraction[move] - baseline[move])
+    revised[move] <- baseline[move] + step * (calibration$fraction[move] - baseline[move])
     updated <- abs(revised - baseline) > 1e-10
     revised[!updated] <- baseline[!updated]
 
@@ -171,6 +186,10 @@ refine_selective_boundaries <- function(weights, counts = NULL, coords, v3_predi
     diagnostics$updated <- updated
     diagnostics$candidate <- diagnostics$boundary <- candidate
     diagnostics$anchor_supported <- calibration$supported
+    if (calibration_scope != "selective") {
+        diagnostics$calibration_step <- numeric(nrow(diagnostics))
+        diagnostics$calibration_step[move] <- step
+    }
 
     edges <- data.frame(
         left = spots[left],

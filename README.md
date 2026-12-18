@@ -55,10 +55,14 @@ endpoints. The wider modes can change many more spots.
 
 ## Reproducing the study
 
-The [archived v0.3.0 source](https://doi.org/10.5281/zenodo.25297069)
-corresponds to the original benchmark.
+We reproduced all 48 section-tool comparisons with
+[TCellBoundary v0.4.0](https://doi.org/10.5281/zenodo.25337901)
+using archived RNA predictions. We also ran all 36 primary comparisons
+from raw counts in R with `v3_predictions = NULL`. For pan-T gating,
+five sections required measured CD247, TRAC, TRBC1 and TRBC2 counts
+in addition to the shared 164-gene matrix. Align these counts by spot.
+For Crowell A2, the shared matrix captured the observed pan-T signal.
 
-The raw-count route computes RNA estimates in R from the bundled profiles.
 To replay the paper, use the archived upstream fits, frozen
 `v3_predictions`, spatial graph settings and same-section anchor tables
 where available. Optional `subtype_predictions` are conditional shares
